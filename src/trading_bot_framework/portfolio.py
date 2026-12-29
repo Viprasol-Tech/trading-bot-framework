@@ -56,6 +56,10 @@ class PortfolioEngine:
         symbols = [a.symbol for a in allocations]
         if len(set(symbols)) != len(symbols):
             raise ValueError("each symbol may appear in at most one allocation")
+        for alloc in allocations:
+            for bar in alloc.bars:
+                if bar.symbol != alloc.symbol:
+                    raise ValueError(f"allocation {alloc.symbol!r} has bars for {bar.symbol!r}")
         self.broker = broker
         self.allocations = list(allocations)
         self._history: dict[str, list[Bar]] = {a.symbol: [] for a in allocations}

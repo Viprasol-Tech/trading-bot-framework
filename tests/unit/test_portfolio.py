@@ -46,6 +46,14 @@ def test_portfolio_rejects_duplicate_symbols() -> None:
         PortfolioEngine(broker, [a, b])
 
 
+def test_portfolio_rejects_bars_for_another_symbol() -> None:
+    # sine_bars() labels its bars "ACME" unless told otherwise.
+    a = Allocation("AAA", SmaCrossStrategy(), sine_bars(n=30, symbol="AAA"))
+    b = Allocation("BBB", RsiStrategy(), sine_bars(n=30))
+    with pytest.raises(ValueError, match="'BBB' has bars for 'ACME'"):
+        PortfolioEngine(PaperBroker(), [a, b])
+
+
 def test_equity_curve_length_matches_longest_series() -> None:
     allocs = [
         Allocation("AAA", SmaCrossStrategy(quantity=1.0), sine_bars(n=60, symbol="AAA")),
